@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # DCIT 407 Group 10: Mobile Document Scanner
 
 Pipeline: corner detection -> perspective correction -> shadow removal -> adaptive binarization.
