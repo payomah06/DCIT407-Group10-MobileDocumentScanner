@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # DCIT 407 Group 10: Mobile Document Scanner
 
 Pipeline: corner detection -> perspective correction -> shadow removal -> adaptive binarization.
@@ -32,3 +33,7 @@ python -m src.pipeline data/synthetic/img_000.png results/img_000_scan.png   # O
 | Data and evaluation | synthetic.py, metrics.py | generator done |
 | Demo and integration | pipeline.py | OpenCV baseline done |
 | Report and slides | report/, slides/ | todo |
+=======
+# DCIT407-Group10-MobileDocumentScanner
+Edge and corner detection, perspective correction, shadow removal and adaptive binarization
+>>>>>>> e0db51ded32135b2db5e3241be803112617bec51
