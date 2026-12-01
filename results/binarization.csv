@@ -1,0 +1,9 @@
+method,f,psnr,ms
+Otsu (OpenCV),0.874,15.841,0.606
+Otsu (scratch),0.874,15.841,4.983
+Otsu after shadow removal,0.875,15.886,20.033
+Local mean (OpenCV),0.829,14.26,1.406
+Local mean (scratch),0.831,14.311,48.786
+Gaussian (OpenCV),0.891,16.596,5.036
+Sauvola (scratch),0.846,14.801,47.924
+Sauvola after shadow removal,0.839,14.57,67.582

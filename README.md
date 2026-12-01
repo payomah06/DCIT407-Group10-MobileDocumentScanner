@@ -14,7 +14,9 @@ pip install -r requirements.txt
 ```
 python -m src.synthetic --n 30 --out data/synthetic     # make synthetic set + ground truth
 python -m src.pipeline data/synthetic/img_000.png results/img_000_scan.png   # OpenCV baseline
+jupyter notebook notebooks/01_baseline_vs_ground_truth.ipynb   # evaluation: tables + figures -> results/
 ```
+(Notebook needs `pip install jupyter` in addition to requirements.txt.)
 
 ## Data (state source + licence for every dataset)
 | Dataset | Source | Licence | Notes |
@@ -27,12 +29,21 @@ python -m src.pipeline data/synthetic/img_000.png results/img_000_scan.png   # O
 | Sub-team | Files | Status |
 |---|---|---|
 | Detection | edges.py, corners.py | todo |
-| Geometry | homography.py | todo |
-| Shadow + binarization | shadow.py, binarize.py | todo |
-| Data and evaluation | synthetic.py, metrics.py | generator done |
-| Demo and integration | pipeline.py | OpenCV baseline done |
+| Geometry | homography.py | scratch DLT + bilinear warp done; needs unit tests + degenerate-case handling |
+| Shadow + binarization | shadow.py, binarize.py | scratch shadow removal, local mean, Sauvola, Otsu done; needs parameter sweeps |
+| Data and evaluation | synthetic.py, metrics.py, notebooks/01 | generator + baseline evaluation notebook done |
+| Demo and integration | pipeline.py | OpenCV baseline done; `scan(img, use_scratch=True)` runs scratch warp, shadow removal and local mean (corners still OpenCV) |
 | Report and slides | report/, slides/ | todo |
-=======
-# DCIT407-Group10-MobileDocumentScanner
-Edge and corner detection, perspective correction, shadow removal and adaptive binarization
->>>>>>> e0db51ded32135b2db5e3241be803112617bec51
+
+## Results so far (30 synthetic images, seed 0, OpenCV baseline + scratch code)
+| Item | Result |
+|---|---|
+| Corner detection (cv2 contours) | 100% success, 2.4 px mean error, 0.987 mean IoU |
+| Scratch homography vs cv2 | same H to ~1e-10; warp differs by <= 1 grey level |
+| Shadow removal (bg brightness std, lower is better) | 11.3 before; 6.0 OpenCV, 5.9 scratch (scratch ~112 ms vs ~20 ms) |
+| Warp time | ~96 ms scratch vs ~2 ms OpenCV per image |
+| Binarization F-measure | Gaussian (cv2) 0.891, Otsu 0.874, Sauvola (scratch) 0.846, local mean (scratch) 0.831 |
+
+Synthetic data is easy (mild shadow, clean text): these numbers are a baseline, not final results.
+Raw tables and figures are in `results/`. Still to do: real photos, failure cases, scratch Canny,
+Hough corners, parameter sweeps.

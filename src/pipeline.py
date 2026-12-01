@@ -3,8 +3,8 @@ import sys
 import cv2
 import numpy as np
 from .corners import find_corners_opencv
-from .shadow import remove_shadow_opencv
-from .binarize import adaptive_opencv
+from .shadow import remove_shadow_opencv, remove_shadow_scratch
+from .binarize import adaptive_opencv, local_mean_scratch
 
 A4_RATIO = 1.414
 
@@ -24,8 +24,12 @@ def scan(img_bgr, out_w=800, use_scratch=False):
     else:
         H = cv2.getPerspectiveTransform(corners, dst)
         warped = cv2.warpPerspective(gray, H, (out_w, out_h))
-    flat = remove_shadow_opencv(warped)
-    binary = adaptive_opencv(flat)
+    if use_scratch:   # scratch stages 2-4 (corner detection is still OpenCV)
+        flat = remove_shadow_scratch(warped)
+        binary = local_mean_scratch(flat)
+    else:
+        flat = remove_shadow_opencv(warped)
+        binary = adaptive_opencv(flat)
     return {"corners": corners, "warped": warped, "flat": flat, "binary": binary}
 
 
