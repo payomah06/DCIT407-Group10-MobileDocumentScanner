@@ -30,3 +30,23 @@ interp = pd.DataFrame(rows)
 print(interp.mean(numeric_only=True).round(3))
 os.makedirs('results', exist_ok=True)
 interp.to_csv('results/interpolation.csv', index=False)
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+n0 = names[0]
+gray0 = cv2.imread(f'{DATA}/{n0}', 0)
+H0 = solve_homography(order_corners(gt_corners[n0]), dst)
+w_bil0 = warp_inverse_bilinear(gray0, H0, PW, PH)
+w_nn0 = warp_inverse_nearest(gray0, H0, PW, PH)
+y0, y1, x0, x1 = 100, 220, 100, 320
+fig, ax = plt.subplots(1, 2, figsize=(10, 4))
+ax[0].imshow(w_nn0[y0:y1, x0:x1], cmap='gray', interpolation='nearest')
+ax[0].set_title('nearest')
+ax[1].imshow(w_bil0[y0:y1, x0:x1], cmap='gray', interpolation='nearest')
+ax[1].set_title('bilinear')
+for a in ax:
+    a.axis('off')
+plt.tight_layout()
+plt.savefig('results/interpolation_crop.png', dpi=150)
+print('wrote results/interpolation_crop.png')
