@@ -59,3 +59,32 @@ def warp_inverse_bilinear(img, H, out_w, out_h, fill=0):
     if np.issubdtype(img.dtype, np.integer):
         out = np.clip(np.rint(out), 0, np.iinfo(img.dtype).max)
     return out.astype(img.dtype)
+
+
+def warp_inverse_nearest(img, H, out_w, out_h, fill=0):
+    """Inverse warp with nearest-neighbour sampling.
+
+    Same inverse mapping as warp_inverse_bilinear, but each output pixel takes
+    the single closest source pixel instead of blending four neighbours.
+    H maps source -> output coordinates. Vectorised; works for gray or colour.
+    """
+    img = np.asarray(img)
+    h_in, w_in = img.shape[:2]
+    Hinv = np.linalg.inv(H)
+    xs, ys = np.meshgrid(np.arange(out_w), np.arange(out_h))
+    ones = np.ones_like(xs)
+    pts = np.stack([xs, ys, ones], axis=-1).reshape(-1, 3).astype(np.float64) @ Hinv.T
+    sx = (pts[:, 0] / pts[:, 2]).reshape(out_h, out_w)
+    sy = (pts[:, 1] / pts[:, 2]).reshape(out_h, out_w)
+
+    xi = np.rint(sx).astype(np.int64)
+    yi = np.rint(sy).astype(np.int64)
+    inside = (xi >= 0) & (xi < w_in) & (yi >= 0) & (yi < h_in)
+
+    xc = np.clip(xi, 0, w_in - 1)
+    yc = np.clip(yi, 0, h_in - 1)
+    out = img[yc, xc]
+    if img.ndim == 3:
+        inside = inside[..., None]
+    out = np.where(inside, out, fill)
+    return out.astype(img.dtype)
