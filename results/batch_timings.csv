@@ -1,0 +1,11 @@
+image,status,time_seconds,output,error
+img_000.png,success,0.174434,results\batch\img_000_scan.png,
+img_001.png,success,0.089021,results\batch\img_001_scan.png,
+img_002.png,success,0.095446,results\batch\img_002_scan.png,
+img_003.png,success,0.092377,results\batch\img_003_scan.png,
+img_004.png,success,0.091787,results\batch\img_004_scan.png,
+img_005.png,success,0.095788,results\batch\img_005_scan.png,
+img_006.png,success,0.104904,results\batch\img_006_scan.png,
+img_007.png,success,0.096005,results\batch\img_007_scan.png,
+img_008.png,success,0.091169,results\batch\img_008_scan.png,
+img_009.png,success,0.120041,results\batch\img_009_scan.png,
