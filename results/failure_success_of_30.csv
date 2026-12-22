@@ -1,0 +1,6 @@
+case,contour,hough,fallback
+baseline,30,30,28
+white_on_white,0,2,0
+cluttered,3,23,1
+curled,16,0,30
+occluded_corner,1,30,16

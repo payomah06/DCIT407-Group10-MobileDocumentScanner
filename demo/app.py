@@ -23,7 +23,8 @@ from src.pipeline import CORNER_METHODS, scan  # noqa: E402
 
 IMAGE_TYPES = ["png", "jpg", "jpeg"]
 SAMPLE_DIRS = [ROOT / "data" / "sample", ROOT / "data" / "synthetic"]
-CORNER_LABELS = {"opencv": "OpenCV contours", "scratch": "Scratch (Canny)", "hough": "Hough lines"}
+CORNER_LABELS = {"opencv": "OpenCV contours", "scratch": "Scratch (Canny)", "hough": "Hough lines",
+                 "brightness": "brightness segmentation"}
 MODES = {"OpenCV": False, "Scratch": True}
 
 
