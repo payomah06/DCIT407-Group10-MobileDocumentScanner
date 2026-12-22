@@ -71,7 +71,12 @@ def detect_corners(gray, method="opencv"):
 
     used = "opencv"
     corners = find_corners_opencv(gray)
-    if corners is None:   # fallback: whole frame (log as failure case)
+    if corners is None:
+        corners = corners_module.find_page_fallback(gray)
+        if corners is not None:
+            used = "brightness"
+            error = (error + "; " if error else "") + "OpenCV found no page, segmented it by brightness"
+    if corners is None:   # last resort: whole frame (log as failure case)
         corners = np.float32([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]])
         used = "full_frame"
         error = (error + "; " if error else "") + "OpenCV found no page, using the whole frame"
