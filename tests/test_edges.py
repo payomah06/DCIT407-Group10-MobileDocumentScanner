@@ -1,9 +1,11 @@
-"""Tests for the from-scratch convolution and Sobel (D2)."""
+"""Tests for the from-scratch edge detector (D2)."""
 import cv2
 import numpy as np
 import pytest
 
-from src.edges import convolve2d, sobel
+from src.corners import find_corners_scratch
+from src.edges import canny, convolve2d, hysteresis, non_max_suppression, sobel
+from src.metrics import quad_iou
 from src.synthetic import make_sample
 
 
@@ -62,3 +64,40 @@ def test_sobel_matches_cv2_on_synthetic_document():
 def test_convolve2d_rejects_non_2d(bad):
     with pytest.raises(ValueError):
         convolve2d(_image(), bad)
+
+
+def test_non_max_suppression_keeps_only_ridge_crests():
+    mag = np.array([[10.0, 50.0, 20.0]], dtype=np.float64)
+    # Horizontal gradient: compare left/right neighbours.
+    assert np.allclose(non_max_suppression(mag, np.zeros_like(mag)),
+                       [[0.0, 50.0, 0.0]])
+    # Vertical gradient: top/bottom neighbours -> no crest in a single row.
+    assert np.allclose(non_max_suppression(mag, np.full_like(mag, np.pi / 2)),
+                       [[0.0, 0.0, 0.0]])
+
+
+def test_hysteresis_keeps_weak_edges_connected_to_strong():
+    nms = np.array([[0.0, 300.0, 100.0, 0.0, 100.0]], dtype=np.float64)
+    got = hysteresis(nms, low=50, high=200)
+    assert got.dtype == np.uint8
+    assert np.array_equal(got, [[0, 255, 255, 0, 0]])
+
+
+@pytest.mark.parametrize("low,high", [(50, 150), (30, 90)])
+def test_canny_matches_cv2_canny(low, high):
+    img = cv2.resize(make_sample(np.random.default_rng(0))[0], (320, 240),
+                     interpolation=cv2.INTER_AREA)
+    ref = cv2.Canny(img, low, high)
+    got = canny(img, low, high)
+    assert got.shape == img.shape and got.dtype == np.uint8
+    assert set(np.unique(got)) <= {0, 255}
+    assert (got == ref).mean() > 0.99
+    assert abs(np.count_nonzero(got) / max(np.count_nonzero(ref), 1) - 1) < 0.05
+
+
+def test_canny_powers_find_corners_scratch():
+    for i in range(3):
+        img, _, _, gt = make_sample(np.random.default_rng(i))
+        pred = find_corners_scratch(img)
+        assert pred is not None and pred.shape == (4, 2) and pred.dtype == np.float32
+        assert quad_iou(pred, gt) > 0.9
