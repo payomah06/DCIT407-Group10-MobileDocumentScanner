@@ -1,7 +1,13 @@
 import numpy as np
 import pytest
 
-from src.homography import apply_homography, solve_homography, warp_inverse_bilinear
+from src.homography import (
+    apply_homography,
+    aspect_ratio_error,
+    estimate_output_size,
+    solve_homography,
+    warp_inverse_bilinear,
+)
 
 
 def _sample_quad() -> np.ndarray:
@@ -116,3 +122,38 @@ def test_warp_inverse_bilinear_identity():
     assert warped.shape == img.shape
     assert warped.dtype == np.uint8
     assert np.array_equal(warped, img)
+
+
+def test_estimate_output_size_a4_ratio():
+    quad = np.array(
+        [
+            [0.0, 0.0],
+            [100.0, 0.0],
+            [100.0, 141.4],
+            [0.0, 141.4],
+        ],
+        dtype=np.float32,
+    )
+    out_w, out_h = estimate_output_size(quad)
+    assert (out_w, out_h) == (100, 141)
+    assert aspect_ratio_error(out_w, out_h, target_ratio=1.414) < 0.01
+
+
+def test_estimate_output_size_perspective_tilt():
+    quad = np.array(
+        [
+            [20.0, 10.0],
+            [180.0, 18.0],
+            [195.0, 250.0],
+            [10.0, 240.0],
+        ],
+        dtype=np.float32,
+    )
+    out_w, out_h = estimate_output_size(quad)
+    assert out_w == 185
+    assert out_h == 232
+
+
+def test_estimate_output_size_bad_shape_raises():
+    with pytest.raises(ValueError):
+        estimate_output_size(np.zeros((3, 2), dtype=np.float32))
