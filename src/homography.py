@@ -59,3 +59,31 @@ def warp_inverse_bilinear(img, H, out_w, out_h, fill=0):
     if np.issubdtype(img.dtype, np.integer):
         out = np.clip(np.rint(out), 0, np.iinfo(img.dtype).max)
     return out.astype(img.dtype)
+
+
+def estimate_output_size(corners):
+    """Estimate (out_w, out_h) from (4, 2) corners ordered TL, TR, BR, BL."""
+    pts = np.asarray(corners, dtype=np.float64)
+    if pts.shape != (4, 2):
+        raise ValueError(f"Expected corners of shape (4, 2), got {pts.shape}")
+
+    tl, tr, br, bl = pts
+    width_top = np.linalg.norm(tr - tl)
+    width_bottom = np.linalg.norm(br - bl)
+    height_left = np.linalg.norm(bl - tl)
+    height_right = np.linalg.norm(br - tr)
+
+    out_w = max(1, int(round(max(width_top, width_bottom))))
+    out_h = max(1, int(round(max(height_left, height_right))))
+    return out_w, out_h
+
+
+def aspect_ratio_error(out_w, out_h, target_ratio=1.414):
+    """Return relative error of max(w, h) / min(w, h) against target_ratio."""
+    short_side = max(1, min(out_w, out_h))
+    long_side = max(out_w, out_h)
+    ratio = long_side / short_side
+    return abs(ratio - target_ratio) / target_ratio
+
+
+
