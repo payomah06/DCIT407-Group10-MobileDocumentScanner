@@ -1,6 +1,18 @@
+
 __pycache__/
 *.pyc
 .venv/
 data/synthetic/
 data/full/
+data/real/
+data/demo/
 .ipynb_checkpoints/
+
+# Generated experiment results
+results/batch/
+results/batch_scratch/
+results/real_opencv/
+results/real_scratch/
+results/sauvola_experiments/
+results/shadow_experiment/
+results/test_scan.png

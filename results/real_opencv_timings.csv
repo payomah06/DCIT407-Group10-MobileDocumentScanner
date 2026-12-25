@@ -1,5 +1,5 @@
 image,status,time_seconds,output,error
-University of Ghana Exam Paper on Desk.png,success,0.348177,results\real_opencv\University of Ghana Exam Paper on Desk_scan.png,
-WhatsApp Image 2026-12-24 at 15.10.23 (1).jpeg,success,0.130445,results\real_opencv\WhatsApp Image 2026-12-24 at 15.10.23 (1)_scan.png,
-WhatsApp Image 2026-12-24 at 15.10.23 (2).jpeg,success,0.115351,results\real_opencv\WhatsApp Image 2026-12-24 at 15.10.23 (2)_scan.png,
-WhatsApp Image 2026-12-24 at 15.10.23.jpeg,success,0.118958,results\real_opencv\WhatsApp Image 2026-12-24 at 15.10.23_scan.png,
+Angled.jpeg,success,0.269783,results\real_opencv\Angled_scan.png,
+clear.jpeg,success,0.124041,results\real_opencv\clear_scan.png,
+cluster.jpeg,success,0.108518,results\real_opencv\cluster_scan.png,
+Shadow.png,success,0.142326,results\real_opencv\Shadow_scan.png,

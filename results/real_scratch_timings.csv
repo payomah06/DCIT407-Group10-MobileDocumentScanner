@@ -1,0 +1,5 @@
+image,status,time_seconds,output,error
+Angled.jpeg,success,0.762164,results\real_scratch\Angled_scan.png,
+clear.jpeg,success,0.789334,results\real_scratch\clear_scan.png,
+cluster.jpeg,success,0.870269,results\real_scratch\cluster_scan.png,
+Shadow.png,success,0.718993,results\real_scratch\Shadow_scan.png,
