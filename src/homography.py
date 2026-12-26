@@ -59,3 +59,48 @@ def warp_inverse_bilinear(img, H, out_w, out_h, fill=0):
     if np.issubdtype(img.dtype, np.integer):
         out = np.clip(np.rint(out), 0, np.iinfo(img.dtype).max)
     return out.astype(img.dtype)
+
+
+def warp_inverse_nearest(img, H, out_w, out_h, fill=0):
+    """Inverse warp using nearest-neighbor sampling in NumPy."""
+    img = np.asarray(img)
+    h_in, w_in = img.shape[:2]
+    Hinv = np.linalg.inv(H)
+    xs, ys = np.meshgrid(np.arange(out_w), np.arange(out_h))
+    ones = np.ones_like(xs)
+    pts = np.stack([xs, ys, ones], axis=-1).reshape(-1, 3).astype(np.float64) @ Hinv.T
+    sx = np.rint(pts[:, 0] / pts[:, 2]).reshape(out_h, out_w).astype(np.int64)
+    sy = np.rint(pts[:, 1] / pts[:, 2]).reshape(out_h, out_w).astype(np.int64)
+    inside = (sx >= 0) & (sx < w_in) & (sy >= 0) & (sy < h_in)
+    sxc = np.clip(sx, 0, w_in - 1)
+    syc = np.clip(sy, 0, h_in - 1)
+    sampled = img[syc, sxc]
+    if img.ndim == 3:
+        inside = inside[..., None]
+    return np.where(inside, sampled, fill).astype(img.dtype)
+
+
+def estimate_output_size(quad):
+    """Estimate (out_w, out_h) from 4 ordered corners [TL, TR, BR, BL]."""
+    pts = np.asarray(quad, dtype=np.float64)
+    if pts.shape != (4, 2):
+        raise ValueError(f"Expected quad of shape (4, 2), got {pts.shape}.")
+    tl, tr, br, bl = pts
+    width_top = np.linalg.norm(tr - tl)
+    width_bottom = np.linalg.norm(br - bl)
+    height_left = np.linalg.norm(bl - tl)
+    height_right = np.linalg.norm(br - tr)
+
+    out_w = max(1, int(round(max(width_top, width_bottom))))
+    out_h = max(1, int(round(max(height_left, height_right))))
+    return out_w, out_h
+
+
+def aspect_ratio_error(out_w, out_h, target_ratio):
+    """Return relative error between estimated aspect ratio (h / w) and target_ratio."""
+    if out_w <= 0 or out_h <= 0:
+        raise ValueError("out_w and out_h must be positive integers.")
+    if target_ratio <= 0:
+        raise ValueError("target_ratio must be positive.")
+    actual_ratio = out_h / out_w
+    return abs(actual_ratio - target_ratio) / target_ratio
